@@ -1,0 +1,50 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16
+    container_name: car-shuttle-postgres
+    environment:
+      POSTGRES_DB: shuttle_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: car-shuttle-backend
+    environment:
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_USER: postgres
+      DATABASE_PASS: secret
+      DATABASE_NAME: shuttle_db
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
+
+  admin-web:
+    build:
+      context: ./admin-web
+    container_name: car-shuttle-admin-web
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  driver-pwa:
+    build:
+      context: ./driver-pwa
+    container_name: car-shuttle-driver-pwa
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  db_data:
